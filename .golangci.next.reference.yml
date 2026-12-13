@@ -32,6 +32,7 @@ linters:
     - copyloopvar
     - cyclop
     - decorder
+    - defcheck
     - depguard
     - dogsled
     - dupl
@@ -150,6 +151,7 @@ linters:
     - copyloopvar
     - cyclop
     - decorder
+    - defcheck
     - depguard
     - dogsled
     - dupl
@@ -348,6 +350,31 @@ linters:
       # If true, var declarations will be ignored for dec num check.
       # Default: false (var statements are not ignored)
       disable-var-dec-num-check: false
+
+    defcheck:
+      # Rules: a name a pattern forbids, in the kinds of declaration the rule applies to,
+      # is reported where it is declared.
+      # Default: []
+      rules:
+        # The names the rule forbids (regular expression).
+        # Required.
+        - pattern: ^(cfg|buf|req|res)$
+          # The kinds of declaration the rule applies to:
+          # function, method, package-var, local-var, constant, field, parameter,
+          # receiver, result, type, type-parameter and label.
+          # Every kind when empty.
+          # Default: []
+          kinds:
+            - local-var
+            - parameter
+          # Said in the diagnostic in place of the pattern and the kind.
+          # Default: ""
+          message: a name is a whole word
+        # The kinds written after a `-` are left out: the rule applies to every other kind.
+        - pattern: ^Get[A-Z]
+          kinds:
+            - -function
+            - -field
 
     depguard:
       # Rules to apply.

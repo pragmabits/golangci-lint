@@ -15,6 +15,7 @@ import (
 	"github.com/golangci/golangci-lint/v2/pkg/golinters/copyloopvar"
 	"github.com/golangci/golangci-lint/v2/pkg/golinters/cyclop"
 	"github.com/golangci/golangci-lint/v2/pkg/golinters/decorder"
+	"github.com/golangci/golangci-lint/v2/pkg/golinters/defcheck"
 	"github.com/golangci/golangci-lint/v2/pkg/golinters/depguard"
 	"github.com/golangci/golangci-lint/v2/pkg/golinters/dogsled"
 	"github.com/golangci/golangci-lint/v2/pkg/golinters/dupl"
@@ -201,6 +202,11 @@ func (LinterBuilder) Build(cfg *config.Config) ([]*linter.Config, error) {
 		linter.NewConfig(decorder.New(&cfg.Linters.Settings.Decorder)).
 			WithSince("v1.44.0").
 			WithURL("https://gitlab.com/bosi/decorder"),
+
+		linter.NewConfig(defcheck.New(&cfg.Linters.Settings.Defcheck)).
+			WithSince("v2.17.0").
+			WithLoadForGoAnalysis().
+			WithURL("https://github.com/pragmabits/precept"),
 
 		linter.NewConfig(depguard.New(&cfg.Linters.Settings.Depguard, placeholderReplacer)).
 			WithSince("v1.4.0").

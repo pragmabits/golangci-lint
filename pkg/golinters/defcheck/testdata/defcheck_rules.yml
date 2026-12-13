@@ -1,0 +1,15 @@
+version: "2"
+
+linters:
+  settings:
+    defcheck:
+      rules:
+        - pattern: ^(cfg|buf)$
+        - pattern: ^Get[A-Z]
+          kinds:
+            - method
+          message: a getter is named after what it returns
+        - pattern: ^tmp
+          kinds:
+            - -field
+            - -label

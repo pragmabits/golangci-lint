@@ -260,6 +260,7 @@ type LintersSettings struct {
 	CopyLoopVar              CopyLoopVarSettings              `mapstructure:"copyloopvar"`
 	Cyclop                   CyclopSettings                   `mapstructure:"cyclop"`
 	Decorder                 DecorderSettings                 `mapstructure:"decorder"`
+	Defcheck                 DefcheckSettings                 `mapstructure:"defcheck"`
 	Depguard                 DepGuardSettings                 `mapstructure:"depguard"`
 	Dogsled                  DogsledSettings                  `mapstructure:"dogsled"`
 	Dupl                     DuplSettings                     `mapstructure:"dupl"`
@@ -420,6 +421,16 @@ type DecorderSettings struct {
 	DisableVarDecNumCheck     bool     `mapstructure:"disable-var-dec-num-check"`
 	DisableDecOrderCheck      bool     `mapstructure:"disable-dec-order-check"`
 	DisableInitFuncFirstCheck bool     `mapstructure:"disable-init-func-first-check"`
+}
+
+type DefcheckSettings struct {
+	Rules []DefcheckRule `mapstructure:"rules"`
+}
+
+type DefcheckRule struct {
+	Pattern string   `mapstructure:"pattern"`
+	Kinds   []string `mapstructure:"kinds"`
+	Message string   `mapstructure:"message"`
 }
 
 type DogsledSettings struct {

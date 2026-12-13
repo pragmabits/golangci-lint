@@ -853,6 +853,7 @@
             "copyloopvar",
             "cyclop",
             "decorder",
+            "defcheck",
             "depguard",
             "dogsled",
             "dupl",
@@ -1172,6 +1173,38 @@
               "description": "Var declarations will be ignored for dec num check",
               "default": true,
               "type": "boolean"
+            }
+          }
+        },
+        "defcheckSettings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rules": {
+              "description": "Rules: a name a pattern forbids, in the kinds of declaration the rule applies to, is reported where it is declared.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["pattern"],
+                "properties": {
+                  "pattern": {
+                    "description": "The names the rule forbids (regular expression).",
+                    "type": "string"
+                  },
+                  "kinds": {
+                    "description": "The kinds of declaration the rule applies to, or, each written after a `-`, those it leaves out. Every kind when empty.",
+                    "type": "array",
+                    "items": {
+                      "enum": ["function", "method", "package-var", "local-var", "constant", "field", "parameter", "receiver", "result", "type", "type-parameter", "label", "-function", "-method", "-package-var", "-local-var", "-constant", "-field", "-parameter", "-receiver", "-result", "-type", "-type-parameter", "-label"]
+                    }
+                  },
+                  "message": {
+                    "description": "Said in the diagnostic in place of the pattern and the kind.",
+                    "type": "string"
+                  }
+                }
+              }
             }
           }
         },
@@ -5151,6 +5184,9 @@
             },
             "decorder": {
               "$ref": "#/definitions/settings/definitions/decorderSettings"
+            },
+            "defcheck": {
+              "$ref": "#/definitions/settings/definitions/defcheckSettings"
             },
             "depguard":{
               "$ref": "#/definitions/settings/definitions/depguardSettings"
