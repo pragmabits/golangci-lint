@@ -101,6 +101,7 @@ linters:
     - nolintlint
     - nonamedreturns
     - nosprintfhostport
+    - paircheck
     - paralleltest
     - perfsprint
     - prealloc
@@ -219,6 +220,7 @@ linters:
     - nolintlint
     - nonamedreturns
     - nosprintfhostport
+    - paircheck
     - paralleltest
     - perfsprint
     - prealloc
@@ -2469,6 +2471,79 @@ linters:
       # Allow named returns in the signature but report them if referenced in the body or used by a naked return.
       # Default: false
       allow-unused-named-returns: true
+
+    paircheck:
+      # Rules: a call that opens an obligation on a value (the trigger)
+      # must be followed by a call that discharges it (a satisfier) on every path that returns.
+      # A function or method is named as `types.Func.FullName` spells it.
+      # Default: []
+      rules:
+        # Starts every diagnostic of the rule. Unique.
+        # Required.
+        - id: transaction
+          # The call that opens the obligation.
+          # Either the name alone, or the name and the slot carrying the value:
+          # `receiver`, `argument N` or `result N`, counted from zero.
+          # When the slot is left out, it is deduced by type.
+          # Required.
+          trigger:
+            name: (*database/sql.DB).Begin
+            slot: result 0
+          # The calls that discharge the obligation: names, names with a slot,
+          # or `call` for a call of the value itself.
+          # Required.
+          satisfiers:
+            - (*database/sql.Tx).Commit
+            - name: (*database/sql.Tx).Rollback
+              slot: receiver
+          # Open the obligation also where the trigger returned a non-nil error.
+          # Default: false
+          open-on-error: true
+          # When a satisfier inside a deferred closure counts: `any-path`, `every-path` or `none`.
+          # Default: any-path
+          deferred-closure: every-path
+          # Which ways out of the function take the obligation with the value:
+          # `all`, `none`, or each way on its own.
+          # Default: all
+          transfer:
+            # A return of the value.
+            # Default: true
+            return: false
+            # A store of the value in a field, a variable or a container.
+            # Default: true
+            store: false
+            # A call that receives the value as an argument.
+            # Default: true
+            argument: false
+          # Count only a deferred satisfier: one called on the path does not discharge.
+          # Default: false
+          require-defer: true
+          # A trigger on a value whose obligation is open opens no other.
+          # Default: false
+          idempotent: true
+          # Require a deferred satisfier before any other call once the obligation opens.
+          # Default: false
+          defer-first: true
+          # On every return that hands back no failure, require a satisfier called on the path:
+          # a deferred one alone does not count.
+          # Default: false
+          on-success: true
+        - id: session
+          trigger: (example.com/project/session.Store).Open
+          satisfiers:
+            - (example.com/project/session.Store).Close
+          # The concrete types a rule on an interface also applies to:
+          # the name of the type alone, or the name and the id its findings carry.
+          # Default: []
+          implementations:
+            - example.com/project/session.Memory
+            - name: example.com/project/session.Disk
+              id: disk-session
+      # The functions and methods whose call returns an error that is not nil,
+      # besides `errors.New` and `fmt.Errorf`.
+      # Default: []
+      failures:
+        - example.com/project/errs.Wrap
 
     paralleltest:
       # Ignore missing calls to `t.Parallel()` and only report incorrect uses of it.

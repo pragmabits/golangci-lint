@@ -314,6 +314,7 @@ type LintersSettings struct {
 	Nlreturn                 NlreturnSettings                 `mapstructure:"nlreturn"`
 	NoLintLint               NoLintLintSettings               `mapstructure:"nolintlint"`
 	NoNamedReturns           NoNamedReturnsSettings           `mapstructure:"nonamedreturns"`
+	Paircheck                PaircheckSettings                `mapstructure:"paircheck"`
 	ParallelTest             ParallelTestSettings             `mapstructure:"paralleltest"`
 	PerfSprint               PerfSprintSettings               `mapstructure:"perfsprint"`
 	Prealloc                 PreallocSettings                 `mapstructure:"prealloc"`
@@ -883,6 +884,61 @@ type NoLintLintSettings struct {
 type NoNamedReturnsSettings struct {
 	ReportErrorInDefer      bool `mapstructure:"report-error-in-defer"`
 	AllowUnusedNamedReturns bool `mapstructure:"allow-unused-named-returns"`
+}
+
+type PaircheckSettings struct {
+	Rules    []PaircheckRule `mapstructure:"rules"`
+	Failures []string        `mapstructure:"failures"`
+}
+
+type PaircheckRule struct {
+	ID              string                    `mapstructure:"id"`
+	Trigger         PaircheckCall             `mapstructure:"trigger"`
+	Satisfiers      []PaircheckCall           `mapstructure:"satisfiers"`
+	OpenOnError     bool                      `mapstructure:"open-on-error"`
+	DeferredClosure string                    `mapstructure:"deferred-closure"`
+	Transfer        PaircheckTransfer         `mapstructure:"transfer"`
+	RequireDefer    bool                      `mapstructure:"require-defer"`
+	Idempotent      bool                      `mapstructure:"idempotent"`
+	DeferFirst      bool                      `mapstructure:"defer-first"`
+	OnSuccess       bool                      `mapstructure:"on-success"`
+	Implementations []PaircheckImplementation `mapstructure:"implementations"`
+}
+
+// PaircheckCall is written either as the name alone or as an object.
+type PaircheckCall struct {
+	Name string `mapstructure:"name"`
+	Slot string `mapstructure:"slot"`
+}
+
+func (c *PaircheckCall) UnmarshalText(text []byte) error {
+	c.Name = string(text)
+	return nil
+}
+
+// PaircheckImplementation is written either as the name of the type alone or as an object.
+type PaircheckImplementation struct {
+	Name string `mapstructure:"name"`
+	ID   string `mapstructure:"id"`
+}
+
+func (i *PaircheckImplementation) UnmarshalText(text []byte) error {
+	i.Name = string(text)
+	return nil
+}
+
+// PaircheckTransfer is written either as a word ("all" or "none") or as an object.
+// The word is checked by paircheck.
+type PaircheckTransfer struct {
+	Word     string `mapstructure:"-"`
+	Return   *bool  `mapstructure:"return"`
+	Store    *bool  `mapstructure:"store"`
+	Argument *bool  `mapstructure:"argument"`
+}
+
+func (t *PaircheckTransfer) UnmarshalText(text []byte) error {
+	t.Word = string(text)
+	return nil
 }
 
 type ParallelTestSettings struct {

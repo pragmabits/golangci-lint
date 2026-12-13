@@ -923,6 +923,7 @@
             "nolintlint",
             "nonamedreturns",
             "nosprintfhostport",
+            "paircheck",
             "paralleltest",
             "perfsprint",
             "prealloc",
@@ -3255,6 +3256,154 @@
             }
           }
         },
+        "paircheckSettings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rules": {
+              "description": "Rules: a call that opens an obligation on a value (the trigger) must be followed by a call that discharges it (a satisfier) on every path that returns.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "trigger", "satisfiers"],
+                "properties": {
+                  "id": {
+                    "description": "Starts every diagnostic of the rule. Unique.",
+                    "type": "string"
+                  },
+                  "trigger": {
+                    "description": "The call that opens the obligation: a qualified name, or the name and the slot carrying the value.",
+                    "$ref": "#/definitions/settings/definitions/paircheckCall"
+                  },
+                  "satisfiers": {
+                    "description": "The calls that discharge the obligation: qualified names, names with a slot, or `call` for a call of the value itself.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/settings/definitions/paircheckCall"
+                    }
+                  },
+                  "open-on-error": {
+                    "description": "Open the obligation also where the trigger returned a non-nil error.",
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "deferred-closure": {
+                    "description": "When a satisfier inside a deferred closure counts.",
+                    "enum": ["any-path", "every-path", "none"],
+                    "default": "any-path"
+                  },
+                  "transfer": {
+                    "description": "Which ways out of the function take the obligation with the value.",
+                    "oneOf": [
+                      {
+                        "enum": ["all", "none"]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "return": {
+                            "description": "A return of the value takes the obligation with it.",
+                            "type": "boolean",
+                            "default": true
+                          },
+                          "store": {
+                            "description": "A store of the value takes the obligation with it.",
+                            "type": "boolean",
+                            "default": true
+                          },
+                          "argument": {
+                            "description": "A call that receives the value takes the obligation with it.",
+                            "type": "boolean",
+                            "default": true
+                          }
+                        }
+                      }
+                    ],
+                    "default": "all"
+                  },
+                  "require-defer": {
+                    "description": "Count only a deferred satisfier: one called on the path does not discharge.",
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "idempotent": {
+                    "description": "A trigger on a value whose obligation is open opens no other.",
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "defer-first": {
+                    "description": "Require a deferred satisfier before any other call once the obligation opens.",
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "on-success": {
+                    "description": "On every return that hands back no failure, require a satisfier called on the path: a deferred one alone does not count.",
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "implementations": {
+                    "description": "The concrete types a rule on an interface also applies to.",
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["name"],
+                          "properties": {
+                            "name": {
+                              "description": "The qualified name of the type.",
+                              "type": "string"
+                            },
+                            "id": {
+                              "description": "The id the findings on this type carry, in place of the rule's.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "failures": {
+              "description": "The functions and methods whose call returns an error that is not nil, besides `errors.New` and `fmt.Errorf`.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "paircheckCall": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "description": "The qualified name of the function or method.",
+                  "type": "string"
+                },
+                "slot": {
+                  "description": "The slot carrying the value: `receiver`, `argument N` or `result N`, counted from zero.",
+                  "type": "string",
+                  "pattern": "^(receiver|(argument|result) [0-9]+)$"
+                }
+              }
+            }
+          ]
+        },
         "paralleltestSettings": {
           "type": "object",
           "additionalProperties": false,
@@ -5313,6 +5462,9 @@
             },
             "nonamedreturns": {
               "$ref": "#/definitions/settings/definitions/nonamedreturnsSettings"
+            },
+            "paircheck": {
+              "$ref": "#/definitions/settings/definitions/paircheckSettings"
             },
             "paralleltest": {
               "$ref": "#/definitions/settings/definitions/paralleltestSettings"

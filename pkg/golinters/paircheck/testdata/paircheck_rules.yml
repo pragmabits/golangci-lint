@@ -1,0 +1,22 @@
+version: "2"
+
+linters:
+  settings:
+    paircheck:
+      rules:
+        - id: file
+          trigger: os.Open
+          satisfiers:
+            - (*os.File).Close
+          transfer:
+            return: true
+            store: false
+            argument: false
+        - id: lock
+          trigger:
+            name: (*sync.Mutex).Lock
+            slot: receiver
+          satisfiers:
+            - name: (*sync.Mutex).Unlock
+              slot: receiver
+          transfer: none
